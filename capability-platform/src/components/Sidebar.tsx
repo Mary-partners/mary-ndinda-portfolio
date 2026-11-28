@@ -6,8 +6,9 @@ import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 
-export function Sidebar() {
+export function Sidebar({ isPlatformAdmin = false }: { isPlatformAdmin?: boolean }) {
   const pathname = usePathname();
+  const items = NAV.filter((i) => !i.platformAdminOnly || isPlatformAdmin);
   return (
     <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-navy/10 bg-navy-700 lg:flex">
       <div className="flex items-center gap-2.5 px-5 py-5">
@@ -20,7 +21,7 @@ export function Sidebar() {
         </div>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-6">
-        {NAV.map((item) => {
+        {items.map((item) => {
           const active = pathname === item.href || (item.href !== "/overview" && pathname.startsWith(item.href));
           const Icon = item.icon;
           return (

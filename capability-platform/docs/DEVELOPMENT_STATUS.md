@@ -12,7 +12,7 @@ Last updated: Phase 0 complete.
 | Phase | Status | Notes |
 |---|---|---|
 | 0 — Audit & plan | ✅ | Audit, architecture, data model, permissions, roadmap produced (`docs/`). |
-| 1 — Institutional foundation | 🟡 | Authorised. Tenant authorization core landed: extended 14-role set + capability matrix (`lib/tenancy/roles.ts`), pure access decisions + server guards (`lib/tenancy/access.ts`), 8 unit tests incl. cross-tenant denial. Next: entitlement/subscription/invitation schema + onboarding wizard + super-admin area. |
+| 1 — Institutional foundation | 🟡 | Authorization core (14 roles + matrix + guards, 8 tests). Additive schema live (OrganisationSubscription, ModuleEntitlement, OrganisationBranding, Invitation, CustomRole + Organisation fields). **Platform super-admin area** (`/admin/institutions`): create institution → subscription + module entitlements + ADMIN invitation; suspend/activate/archive; per-module toggles. **Invitation acceptance** (`/invite/[token]`): existing user accepts; new admin creates an account-only login (no enterprise) and accepts in one step. Nav gated for platform admins. Next: 6-step onboarding wizard, org/programme switcher, entitlement-gated institutional nav + team invitations within an org. |
 | 2 — Programmes, applications, selection | ⬜ | Largest net-new build. |
 | 3 — Diagnostic integration & value creation | ⬜ | Extends existing TA scaffolding. |
 | 4 — Portfolio & financial monitoring | ⬜ | |
