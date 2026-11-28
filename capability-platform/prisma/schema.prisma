@@ -40,12 +40,91 @@ model Organisation {
   type        String // e.g. Fund, Accelerator, DFI, ESO
   country     String?
   description String?
+  website     String?
+  countries   String?
+  primaryContactUserId String?
+  onboardingStep Int   @default(0)
   createdAt   DateTime @default(now())
 
   memberships Membership[]
   programmes  Programme[]
   companies   Company[]
   frameworks  Framework[]
+  subscription OrganisationSubscription?
+  entitlements ModuleEntitlement[]
+  branding     OrganisationBranding?
+  invitations  Invitation[]
+  customRoles  CustomRole[]
+}
+
+// --- Institutional foundation (Phase 1) ---------------------------------------
+
+model OrganisationSubscription {
+  id        String   @id @default(uuid())
+  orgId     String   @unique
+  plan      String   @default("pilot") // pilot | starter | growth | enterprise
+  status    String   @default("active") // active | suspended | archived
+  startsAt  DateTime @default(now())
+  endsAt    DateTime?
+  createdAt DateTime @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model ModuleEntitlement {
+  id      String  @id @default(uuid())
+  orgId   String
+  module  String // assess|programmes|applications|diagnostics|valuecreation|portfolio|financial|investment|impact|reports
+  enabled Boolean @default(false)
+  limits  Json? // { enterprises, programmes, users, storageMb, aiMonthly }
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, module])
+  @@index([orgId])
+}
+
+model OrganisationBranding {
+  id              String  @id @default(uuid())
+  orgId           String  @unique
+  logoUrl         String?
+  primaryColor    String?
+  accentColor     String?
+  defaultCurrency String?
+  timezone        String?
+  locale          String?
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+}
+
+model Invitation {
+  id          String    @id @default(uuid())
+  orgId       String
+  email       String
+  role        String
+  token       String    @unique
+  status      String    @default("pending") // pending | accepted | revoked | expired
+  invitedById String?
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
+  @@index([email])
+}
+
+model CustomRole {
+  id          String   @id @default(uuid())
+  orgId       String
+  name        String
+  permissions Json
+  createdAt   DateTime @default(now())
+
+  org Organisation @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@index([orgId])
 }
 
 model Membership {
