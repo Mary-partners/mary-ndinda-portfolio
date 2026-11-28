@@ -12,7 +12,7 @@ Last updated: Phase 0 complete.
 | Phase | Status | Notes |
 |---|---|---|
 | 0 — Audit & plan | ✅ | Audit, architecture, data model, permissions, roadmap produced (`docs/`). |
-| 1 — Institutional foundation | ⬜ | Awaiting owner authorisation to start. |
+| 1 — Institutional foundation | 🟡 | Authorised. Tenant authorization core landed: extended 14-role set + capability matrix (`lib/tenancy/roles.ts`), pure access decisions + server guards (`lib/tenancy/access.ts`), 8 unit tests incl. cross-tenant denial. Next: entitlement/subscription/invitation schema + onboarding wizard + super-admin area. |
 | 2 — Programmes, applications, selection | ⬜ | Largest net-new build. |
 | 3 — Diagnostic integration & value creation | ⬜ | Extends existing TA scaffolding. |
 | 4 — Portfolio & financial monitoring | ⬜ | |
