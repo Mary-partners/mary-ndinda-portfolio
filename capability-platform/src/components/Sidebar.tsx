@@ -6,9 +6,9 @@ import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 
-export function Sidebar({ isPlatformAdmin = false, canReadTeam = false }: { isPlatformAdmin?: boolean; canReadTeam?: boolean }) {
+export function Sidebar({ isPlatformAdmin = false, canReadTeam = false, needsOnboarding = false }: { isPlatformAdmin?: boolean; canReadTeam?: boolean; needsOnboarding?: boolean }) {
   const pathname = usePathname();
-  const items = NAV.filter((i) => (!i.platformAdminOnly || isPlatformAdmin) && (!i.teamOnly || canReadTeam));
+  const items = NAV.filter((i) => (!i.platformAdminOnly || isPlatformAdmin) && (!i.teamOnly || canReadTeam) && (!i.onboardingOnly || needsOnboarding));
   return (
     <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-navy/10 bg-navy-700 lg:flex">
       <div className="flex items-center gap-2.5 px-5 py-5">

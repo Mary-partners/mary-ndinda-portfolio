@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { canInOrg } from "@/lib/tenancy/access";
+import { isOnboardingDone } from "@/lib/onboarding";
 import { Sidebar } from "@/components/Sidebar";
 import { Topbar } from "@/components/Topbar";
 
@@ -13,10 +15,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (user.role === "FOUNDER" && !user.isPlatformAdmin) redirect("/me");
 
   const canReadTeam = user.activeOrgId ? canInOrg(user, user.activeOrgId, "team", "read") : false;
+  let needsOnboarding = false;
+  if (user.activeOrgId && canInOrg(user, user.activeOrgId, "org_settings", "update")) {
+    const org = await prisma.organisation.findUnique({ where: { id: user.activeOrgId }, select: { onboardingStep: true } });
+    needsOnboarding = Boolean(org) && !isOnboardingDone(org!.onboardingStep);
+  }
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar isPlatformAdmin={user.isPlatformAdmin} canReadTeam={canReadTeam} />
+      <Sidebar isPlatformAdmin={user.isPlatformAdmin} canReadTeam={canReadTeam} needsOnboarding={needsOnboarding} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar user={user} />
         <main className="flex-1 px-5 py-6 lg:px-8">{children}</main>

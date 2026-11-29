@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getCurrentUser, login } from "@/lib/auth";
+import { getCurrentUser, login, setActiveOrg } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
 import { createInstitution, setSubscriptionStatus, setModuleEntitlement, acceptInvitation, getInvitationByToken } from "@/lib/institutions";
@@ -58,7 +58,10 @@ export async function acceptInvitationAction(formData: FormData) {
   if (!user) redirect(`/invite/${token}`);
   const result = await acceptInvitation(token, user);
   if (!result.ok) redirect(`/invite/${token}?error=${result.reason}`);
-  redirect("/overview");
+  await setActiveOrg(result.orgId); // target the org just joined, not a prior active org
+  // Admins land in the onboarding wizard (which self-routes to /overview if done);
+  // other roles fall through to /overview since they lack onboarding access.
+  redirect("/onboarding");
 }
 
 // New institutional admin with no account yet: create an account-only login (no
@@ -77,5 +80,6 @@ export async function acceptInvitationSignup(formData: FormData) {
   await login(user.id);
   const result = await acceptInvitation(token, user);
   if (!result.ok) redirect(`/invite/${token}?error=${result.reason}`);
-  redirect("/overview");
+  await setActiveOrg(result.orgId);
+  redirect("/onboarding");
 }
