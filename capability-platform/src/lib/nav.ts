@@ -1,14 +1,15 @@
 import {
   LayoutDashboard, Building2, Briefcase, ClipboardCheck, Gauge, ListChecks,
   KanbanSquare, CalendarClock, ShieldCheck, LineChart, PieChart, FileText,
-  BookOpen, Settings, Compass, Landmark, Users, type LucideIcon,
+  BookOpen, Settings, Compass, Landmark, Users, Rocket, type LucideIcon,
 } from "lucide-react";
 
-export interface NavItem { href: string; label: string; icon: LucideIcon; platformAdminOnly?: boolean; teamOnly?: boolean }
+export interface NavItem { href: string; label: string; icon: LucideIcon; platformAdminOnly?: boolean; teamOnly?: boolean; onboardingOnly?: boolean }
 
 export const NAV: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/institutions", label: "Institutions", icon: Landmark, platformAdminOnly: true },
+  { href: "/onboarding", label: "Finish setup", icon: Rocket, onboardingOnly: true },
   { href: "/how-it-works", label: "How it works", icon: Compass },
   { href: "/organisations", label: "Organisations & Programmes", icon: Building2 },
   { href: "/portfolio", label: "Enterprise Portfolio", icon: Briefcase },
