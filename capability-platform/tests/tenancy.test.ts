@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decideOrgAccess, canInOrg, type AccessUser } from "../src/lib/tenancy/access";
-import { roleCan, roleCanSee } from "../src/lib/tenancy/roles";
+import { roleCan, roleCanSee, ASSIGNABLE_ROLES } from "../src/lib/tenancy/roles";
 
 const member = (orgId: string, role: string): AccessUser => ({ isPlatformAdmin: false, memberships: [{ orgId, role }] });
 const superAdmin: AccessUser = { isPlatformAdmin: true, memberships: [] };
@@ -54,4 +54,22 @@ test("canInOrg composes membership + capability; cross-tenant always false", () 
 test("unknown roles are denied everything", () => {
   assert.equal(roleCan("WIZARD", "reports", "read"), false);
   assert.equal(roleCanSee("WIZARD", "enterprise"), false);
+});
+
+test("team management is restricted: only admin/director read, only admin manages", () => {
+  assert.equal(roleCan("ADMIN", "team", "read"), true);
+  assert.equal(roleCan("ADMIN", "team", "create"), true);
+  assert.equal(roleCan("PROGRAMME_DIRECTOR", "team", "read"), true);
+  assert.equal(roleCan("PROGRAMME_DIRECTOR", "team", "create"), false);
+  // Roles with no team grant cannot even read the roster (the review finding).
+  for (const r of ["PROGRAM_MANAGER", "REVIEWER", "ADVISOR", "FINANCE_OFFICER", "FUNDER"]) {
+    assert.equal(roleCanSee(r, "team"), false, `${r} should not see team`);
+  }
+});
+
+test("assignable roles exclude enterprise-side roles", () => {
+  assert.ok(!ASSIGNABLE_ROLES.includes("FOUNDER" as never));
+  assert.ok(!ASSIGNABLE_ROLES.includes("ENTERPRISE_MEMBER" as never));
+  assert.ok(ASSIGNABLE_ROLES.includes("PROGRAM_MANAGER"));
+  assert.ok(ASSIGNABLE_ROLES.includes("ADMIN"));
 });

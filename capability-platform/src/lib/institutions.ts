@@ -1,6 +1,6 @@
-import crypto from "crypto";
 import { prisma } from "./prisma";
 import { MODULE_KEYS } from "./tenancy/modules";
+import { createInvitation } from "./invitations";
 
 // --- Platform super-admin: institutional customer management ------------------
 
@@ -25,8 +25,6 @@ export interface CreateInstitutionInput {
   plan?: string;
 }
 
-const INVITE_TTL_DAYS = 14;
-
 // Creates the organisation, its subscription + module entitlements, and a pending
 // ADMIN invitation. Returns the invite token so the caller can surface the link.
 export async function createInstitution(input: CreateInstitutionInput, invitedById?: string | null) {
@@ -38,13 +36,7 @@ export async function createInstitution(input: CreateInstitutionInput, invitedBy
   await prisma.moduleEntitlement.createMany({
     data: MODULE_KEYS.map((m) => ({ orgId: org.id, module: m, enabled: input.modules.includes(m) })),
   });
-  const token = crypto.randomBytes(24).toString("hex");
-  const invite = await prisma.invitation.create({
-    data: {
-      orgId: org.id, email, role: "ADMIN", token, status: "pending",
-      invitedById: invitedById ?? null, expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * 86400000),
-    },
-  });
+  const invite = await createInvitation(org.id, email, "ADMIN", invitedById);
   await prisma.auditLog.create({
     data: { userId: invitedById ?? null, orgId: org.id, entity: "Organisation", entityId: org.id, action: "institution.create", detail: `${input.name} (${email})` },
   });

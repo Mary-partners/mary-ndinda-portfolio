@@ -124,6 +124,14 @@ export function isRole(value: string): value is Role {
   return value in ROLES;
 }
 
+// Roles that can be assigned to institutional team members (enterprise-side roles excluded).
+export const ASSIGNABLE_ROLES: Role[] = (Object.values(ROLES) as Role[]).filter(
+  (r) => r !== "FOUNDER" && r !== "ENTERPRISE_MEMBER"
+);
+export function isAssignableRole(value: string): value is Role {
+  return (ASSIGNABLE_ROLES as string[]).includes(value);
+}
+
 // Does this role have `action` on `resource`? Platform-admin override is handled
 // in the access layer (justified + audit-logged), not here.
 export function roleCan(role: string, resource: Resource, action: Action): boolean {
