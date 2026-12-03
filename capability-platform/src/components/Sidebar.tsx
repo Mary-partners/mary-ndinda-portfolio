@@ -6,9 +6,11 @@ import { NAV } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { Gauge } from "lucide-react";
 
-export function Sidebar({ isPlatformAdmin = false, canReadTeam = false, needsOnboarding = false }: { isPlatformAdmin?: boolean; canReadTeam?: boolean; needsOnboarding?: boolean }) {
+export function Sidebar({ isPlatformAdmin = false, canReadTeam = false, needsOnboarding = false, enabledModules = null }: { isPlatformAdmin?: boolean; canReadTeam?: boolean; needsOnboarding?: boolean; enabledModules?: string[] | null }) {
   const pathname = usePathname();
-  const items = NAV.filter((i) => (!i.platformAdminOnly || isPlatformAdmin) && (!i.teamOnly || canReadTeam) && (!i.onboardingOnly || needsOnboarding));
+  // enabledModules === null means "no module gating" (platform admins see all).
+  const moduleOk = (m?: string) => !m || enabledModules === null || enabledModules.includes(m);
+  const items = NAV.filter((i) => (!i.platformAdminOnly || isPlatformAdmin) && (!i.teamOnly || canReadTeam) && (!i.onboardingOnly || needsOnboarding) && moduleOk(i.module));
   return (
     <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-navy/10 bg-navy-700 lg:flex">
       <div className="flex items-center gap-2.5 px-5 py-5">
