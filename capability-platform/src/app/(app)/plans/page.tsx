@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, Panel } from "@/components/ui/Page";
 import { Badge, StatusBadge } from "@/components/ui/Badge";
 import { fmtScore, fmtDate } from "@/lib/utils";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PlansPage() {
   const user = await requireUser();
+  await requireModule(user, "valuecreation");
   const plans = await prisma.improvementPlan.findMany({
     where: { company: { orgId: user.activeOrgId } },
     include: { company: true, milestones: true },

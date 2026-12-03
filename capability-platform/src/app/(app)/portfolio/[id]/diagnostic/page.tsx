@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser, assertCompanyAccess, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader } from "@/components/ui/Page";
 import { DiagnosticEditor } from "@/components/DiagnosticEditor";
 import { MATURITY_ANCHORS } from "@/lib/constants";
@@ -18,6 +19,7 @@ export default async function DiagnosticPage({
   const { id } = await params;
   const { assessment: assessmentParam } = await searchParams;
   const user = await requireUser();
+  await requireModule(user, "portfolio");
   await assertCompanyAccess(id, user).catch(() => notFound());
 
   const company = await prisma.company.findUnique({ where: { id }, select: { id: true, legalName: true, tradingName: true } });

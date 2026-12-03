@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser, assertCompanyAccess, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { getCompanyDetail } from "@/lib/company";
 import { startReassessment } from "@/app/actions/assessment";
 import { InviteLink } from "@/components/InviteLink";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  await requireModule(user, "portfolio");
   await assertCompanyAccess(id, user).catch(() => notFound());
   const data = await getCompanyDetail(id);
   if (!data) notFound();

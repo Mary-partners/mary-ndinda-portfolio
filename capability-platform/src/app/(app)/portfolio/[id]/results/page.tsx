@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser, assertCompanyAccess } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { getCompanyDetail } from "@/lib/company";
 import { PageHeader, Panel, StatCard } from "@/components/ui/Page";
 import { Badge } from "@/components/ui/Badge";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function ResultsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  await requireModule(user, "portfolio");
   await assertCompanyAccess(id, user).catch(() => notFound());
   const data = await getCompanyDetail(id);
   if (!data || !data.latest) notFound();

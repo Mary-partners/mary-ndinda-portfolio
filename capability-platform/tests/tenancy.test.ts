@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decideOrgAccess, canInOrg, type AccessUser } from "../src/lib/tenancy/access";
+import { decideOrgAccess, canInOrg, moduleAvailable, type AccessUser } from "../src/lib/tenancy/access";
 import { roleCan, roleCanSee, ASSIGNABLE_ROLES } from "../src/lib/tenancy/roles";
 
 const member = (orgId: string, role: string): AccessUser => ({ isPlatformAdmin: false, memberships: [{ orgId, role }] });
@@ -72,4 +72,20 @@ test("assignable roles exclude enterprise-side roles", () => {
   assert.ok(!ASSIGNABLE_ROLES.includes("ENTERPRISE_MEMBER" as never));
   assert.ok(ASSIGNABLE_ROLES.includes("PROGRAM_MANAGER"));
   assert.ok(ASSIGNABLE_ROLES.includes("ADMIN"));
+});
+
+test("module entitlements: enabled module is available, disabled is not", () => {
+  const u = { isPlatformAdmin: false, activeOrgId: "org-A" };
+  assert.equal(moduleAvailable(u, ["portfolio", "reports"], "portfolio"), true);
+  assert.equal(moduleAvailable(u, ["portfolio", "reports"], "financial"), false);
+});
+
+test("module entitlements: platform admin bypasses gating", () => {
+  const admin = { isPlatformAdmin: true, activeOrgId: "org-A" };
+  assert.equal(moduleAvailable(admin, [], "financial"), true);
+});
+
+test("module entitlements: no active org means nothing is available", () => {
+  const noOrg = { isPlatformAdmin: false, activeOrgId: "" };
+  assert.equal(moduleAvailable(noOrg, ["portfolio"], "portfolio"), false);
 });

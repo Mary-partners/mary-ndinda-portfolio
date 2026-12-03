@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, Panel, StatCard, EmptyState } from "@/components/ui/Page";
 import { StatusBadge } from "@/components/ui/Badge";
 import { ROLE_LABELS } from "@/lib/constants";
@@ -12,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function OrganisationsPage() {
   const user = await requireUser();
+  await requireModule(user, "programmes");
 
   const canProg = can(user, "programme.manage");
   const canOrg = can(user, "org.manage");

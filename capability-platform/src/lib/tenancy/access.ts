@@ -73,3 +73,55 @@ export async function requireOrgAction(orgId: string, resource: Resource, action
   if (!allowed) throw new AccessError("FORBIDDEN", `You do not have permission to ${action} ${resource}.`);
   return ctx;
 }
+
+// --- Module entitlements (commercial gate) -----------------------------------
+// Nav hides items for modules an org has not bought; this is the matching
+// server-side gate so a disabled module cannot be reached by direct URL.
+
+// Pure decision (unit-tested): is `moduleKey` available to this user in their
+// active org? Platform admins bypass; a user with no active org gets nothing.
+export function moduleAvailable(
+  user: { isPlatformAdmin: boolean; activeOrgId?: string | null },
+  enabledModules: string[],
+  moduleKey: string,
+): boolean {
+  if (user.isPlatformAdmin) return true;
+  if (!user.activeOrgId) return false;
+  return enabledModules.includes(moduleKey);
+}
+
+// Page guard: redirect away if the active org lacks the module. Takes the
+// already-resolved user so a page does not re-read the session; only the
+// entitlement lookup is added. Platform admins pass through untouched.
+// Page guard: redirect away if the active org lacks the module. Takes the
+// already-resolved user so a page does not re-read the session. The entitlement
+// decision is delegated to `moduleAvailable` (the unit-tested predicate).
+export async function requireModule(
+  user: { isPlatformAdmin: boolean; activeOrgId?: string | null },
+  moduleKey: string,
+): Promise<void> {
+  if (user.isPlatformAdmin) return;
+  // No active org is a bootstrap state, not a module-entitlement denial: let the
+  // page's own empty/create-org handling run (and avoid an /overview redirect
+  // loop, since /overview itself sends no-org users to /organisations).
+  if (!user.activeOrgId) return;
+  const { redirect } = await import("next/navigation");
+  const { getEnabledModules } = await import("@/lib/institutions");
+  const enabled = await getEnabledModules(user.activeOrgId);
+  if (!moduleAvailable(user, enabled, moduleKey)) redirect(`/overview?unavailable=${encodeURIComponent(moduleKey)}`);
+}
+
+// Server-action guard: the matching enforcement for mutations behind a gated
+// module. Pages redirect; actions throw (the page gate alone leaves action
+// endpoints reachable by direct POST). Platform admins bypass.
+export async function requireModuleAction(moduleKey: string): Promise<void> {
+  const { getCurrentUser } = await import("@/lib/auth");
+  const { getEnabledModules } = await import("@/lib/institutions");
+  const user = await getCurrentUser();
+  if (!user) throw new AccessError("UNAUTHENTICATED", "Sign in required.");
+  if (user.isPlatformAdmin) return;
+  const enabled = user.activeOrgId ? await getEnabledModules(user.activeOrgId) : [];
+  if (!moduleAvailable(user, enabled, moduleKey)) {
+    throw new AccessError("FORBIDDEN", `The ${moduleKey} module is not enabled for this organisation.`);
+  }
+}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, assertCompanyAccess, can } from "@/lib/auth";
+import { requireModuleAction } from "@/lib/tenancy/access";
 
 export async function submitEvidence(input: {
   companyId: string;
@@ -13,6 +14,7 @@ export async function submitEvidence(input: {
   period?: string;
 }) {
   const user = await requireUser();
+  await requireModuleAction("valuecreation");
   if (!can(user, "evidence.submit")) throw new Error("FORBIDDEN");
   await assertCompanyAccess(input.companyId, user);
   const ev = await prisma.evidence.create({
@@ -41,6 +43,7 @@ export async function submitEvidence(input: {
 // count linked practices as verified.
 export async function reviewEvidence(input: { evidenceId: string; decision: "verified" | "rejected" | "more_info"; comment: string }) {
   const user = await requireUser();
+  await requireModuleAction("valuecreation");
   if (!can(user, "evidence.verify")) throw new Error("FORBIDDEN");
   const ev = await prisma.evidence.findUnique({ where: { id: input.evidenceId }, select: { companyId: true, milestoneId: true } });
   if (!ev) throw new Error("NOT_FOUND");
