@@ -50,6 +50,12 @@ export async function setSubscriptionStatus(orgId: string, status: "active" | "s
   await prisma.auditLog.create({ data: { userId: actorId ?? null, orgId, entity: "Organisation", entityId: orgId, action: `institution.${status}`, detail: null } });
 }
 
+// Enabled module keys for an org (for nav gating and, later, per-route guards).
+export async function getEnabledModules(orgId: string): Promise<string[]> {
+  const rows = await prisma.moduleEntitlement.findMany({ where: { orgId, enabled: true }, select: { module: true } });
+  return rows.map((r) => r.module);
+}
+
 export async function setModuleEntitlement(orgId: string, moduleKey: string, enabled: boolean) {
   await prisma.moduleEntitlement.upsert({
     where: { orgId_module: { orgId, module: moduleKey } },
