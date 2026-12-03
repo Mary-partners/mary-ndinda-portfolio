@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireUser, assertCompanyAccess } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { getCompanyDetail } from "@/lib/company";
 import { fmtScore, fmtIndex, fmtDate, maturityBand, fmtNumber, pctChange } from "@/lib/utils";
 import { CONSTRAINT_LABELS } from "@/lib/constants";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function CompanyReport({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = await requireUser();
+  await requireModule(user, "reports");
   await assertCompanyAccess(id, user).catch(() => notFound());
   const data = await getCompanyDetail(id);
   if (!data) notFound();

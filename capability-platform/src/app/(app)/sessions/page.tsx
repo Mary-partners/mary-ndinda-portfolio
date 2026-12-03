@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, Panel, StatCard } from "@/components/ui/Page";
 import { SessionForm } from "@/components/SessionForm";
 import { fmtDate } from "@/lib/utils";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function SessionsPage() {
   const user = await requireUser();
+  await requireModule(user, "valuecreation");
   const [sessions, companies, advisors] = await Promise.all([
     prisma.advisorySession.findMany({ where: { company: { orgId: user.activeOrgId } }, include: { company: true, advisor: true }, orderBy: { date: "desc" } }),
     prisma.company.findMany({ where: { orgId: user.activeOrgId }, select: { id: true, legalName: true, tradingName: true }, orderBy: { legalName: "asc" } }),

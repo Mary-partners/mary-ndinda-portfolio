@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, Panel, EmptyState } from "@/components/ui/Page";
 import { BASE_PATH } from "@/lib/constants";
 import { FileText, Download, PieChart } from "lucide-react";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ReportsPage() {
   const user = await requireUser();
+  await requireModule(user, "reports");
   const companies = user.activeOrgId
     ? await prisma.company.findMany({ where: { orgId: user.activeOrgId }, select: { id: true, legalName: true, tradingName: true }, orderBy: { legalName: "asc" } })
     : [];

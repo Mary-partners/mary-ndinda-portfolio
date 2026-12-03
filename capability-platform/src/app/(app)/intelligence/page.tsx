@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { getPortfolioStats, latestAssessments } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { PageHeader, Panel, StatCard } from "@/components/ui/Page";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function IntelligencePage() {
   const user = await requireUser();
+  await requireModule(user, "reports");
   const s = await getPortfolioStats(user.activeOrgId);
   const rows = await latestAssessments(user.activeOrgId);
 

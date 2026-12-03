@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "./prisma";
 import { MODULE_KEYS } from "./tenancy/modules";
 import { createInvitation } from "./invitations";
@@ -50,11 +51,13 @@ export async function setSubscriptionStatus(orgId: string, status: "active" | "s
   await prisma.auditLog.create({ data: { userId: actorId ?? null, orgId, entity: "Organisation", entityId: orgId, action: `institution.${status}`, detail: null } });
 }
 
-// Enabled module keys for an org (for nav gating and, later, per-route guards).
-export async function getEnabledModules(orgId: string): Promise<string[]> {
+// Enabled module keys for an org (nav gating + per-route/action guards). Wrapped
+// in React cache() so the layout (sidebar) and a page's requireModule guard share
+// one query per request instead of hitting the entitlements table twice.
+export const getEnabledModules = cache(async (orgId: string): Promise<string[]> => {
   const rows = await prisma.moduleEntitlement.findMany({ where: { orgId, enabled: true }, select: { module: true } });
   return rows.map((r) => r.module);
-}
+});
 
 export async function setModuleEntitlement(orgId: string, moduleKey: string, enabled: boolean) {
   await prisma.moduleEntitlement.upsert({

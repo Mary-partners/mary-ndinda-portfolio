@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, StatCard, Panel } from "@/components/ui/Page";
 import { ImplementationBoard, type BoardItem } from "@/components/ImplementationBoard";
 
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ImplementationPage() {
   const user = await requireUser();
+  await requireModule(user, "valuecreation");
   const milestones = await prisma.milestone.findMany({
     where: { plan: { company: { orgId: user.activeOrgId } } },
     include: { plan: { include: { company: true } } },

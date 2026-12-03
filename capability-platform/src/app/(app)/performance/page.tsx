@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, Panel } from "@/components/ui/Page";
 import { fmtNumber, pctChange } from "@/lib/utils";
 
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PerformancePage() {
   const user = await requireUser();
+  await requireModule(user, "financial");
   const kpis = await prisma.companyKpi.findMany({
     where: { company: { orgId: user.activeOrgId } },
     include: { company: true, definition: true },

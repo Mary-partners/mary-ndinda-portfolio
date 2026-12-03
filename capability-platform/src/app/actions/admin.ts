@@ -4,6 +4,7 @@ import crypto from "crypto";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, can, setActiveOrg, assertCompanyAccess } from "@/lib/auth";
+import { requireModuleAction } from "@/lib/tenancy/access";
 import { hashPassword } from "@/lib/password";
 
 async function audit(userId: string, orgId: string, entity: string, entityId: string, action: string, detail?: string) {
@@ -43,6 +44,7 @@ export async function createOrganisation(formData: FormData) {
 // ---- Programmes ----
 export async function createProgramme(formData: FormData) {
   const user = await requireUser();
+  await requireModuleAction("programmes");
   if (!can(user, "programme.manage")) throw new Error("FORBIDDEN");
   const name = s(formData.get("name"));
   if (!name) return;
@@ -69,6 +71,7 @@ export async function createProgramme(formData: FormData) {
 // ---- Companies (enterprises) ----
 export async function createCompany(formData: FormData) {
   const user = await requireUser();
+  await requireModuleAction("portfolio");
   if (!can(user, "company.manage")) throw new Error("FORBIDDEN");
   const legalName = s(formData.get("legalName"));
   if (!legalName) return;
@@ -139,6 +142,7 @@ export async function createUser(formData: FormData) {
 // Creates (or returns the existing) anonymous self-assessment token for a company.
 export async function createInviteLink(companyId: string): Promise<string> {
   const user = await requireUser();
+  await requireModuleAction("portfolio");
   if (!can(user, "company.manage")) throw new Error("FORBIDDEN");
   await assertCompanyAccess(companyId, user);
   const company = await prisma.company.findUnique({ where: { id: companyId }, select: { inviteToken: true } });

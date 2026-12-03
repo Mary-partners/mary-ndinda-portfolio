@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser, assertCompanyAccess, can } from "@/lib/auth";
+import { requireModuleAction } from "@/lib/tenancy/access";
 
 async function audit(userId: string, orgId: string, entity: string, entityId: string, action: string, detail?: string) {
   await prisma.auditLog.create({ data: { userId, orgId, entity, entityId, action, detail } });
@@ -10,6 +11,7 @@ async function audit(userId: string, orgId: string, entity: string, entityId: st
 
 export async function updateMilestoneStatus(milestoneId: string, status: string) {
   const user = await requireUser();
+  await requireModuleAction("valuecreation");
   if (!can(user, "implementation.update")) throw new Error("FORBIDDEN");
   const ms = await prisma.milestone.findUnique({ where: { id: milestoneId }, include: { plan: { select: { companyId: true } } } });
   if (!ms) throw new Error("NOT_FOUND");
@@ -26,6 +28,7 @@ export async function updateMilestoneStatus(milestoneId: string, status: string)
 
 export async function updatePlanStatus(planId: string, status: string) {
   const user = await requireUser();
+  await requireModuleAction("valuecreation");
   if (!can(user, "plan.edit")) throw new Error("FORBIDDEN");
   const plan = await prisma.improvementPlan.findUnique({ where: { id: planId }, select: { companyId: true } });
   if (!plan) throw new Error("NOT_FOUND");
@@ -45,6 +48,7 @@ export async function createAdvisorySession(input: {
   durationMins?: number;
 }) {
   const user = await requireUser();
+  await requireModuleAction("valuecreation");
   if (!can(user, "session.create")) throw new Error("FORBIDDEN");
   await assertCompanyAccess(input.companyId, user);
   const session = await prisma.advisorySession.create({

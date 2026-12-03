@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { PageHeader, StatCard, Panel } from "@/components/ui/Page";
 import { EvidenceReviewer, type EvidenceItem } from "@/components/EvidenceReviewer";
 
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function EvidencePage() {
   const user = await requireUser();
+  await requireModule(user, "valuecreation");
   const evidence = await prisma.evidence.findMany({
     where: { company: { orgId: user.activeOrgId } },
     include: { company: true, plan: true, reviews: { orderBy: { createdAt: "desc" } } },

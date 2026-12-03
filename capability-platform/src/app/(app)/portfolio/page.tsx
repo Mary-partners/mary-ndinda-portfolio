@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireUser, can } from "@/lib/auth";
+import { requireModule } from "@/lib/tenancy/access";
 import { latestAssessments } from "@/lib/portfolio";
 import { PageHeader, Panel, EmptyState } from "@/components/ui/Page";
 import { Badge } from "@/components/ui/Badge";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PortfolioPage() {
   const user = await requireUser();
+  await requireModule(user, "portfolio");
   const rows = await latestAssessments(user.activeOrgId);
   const canManage = can(user, "company.manage");
   const programmes = canManage

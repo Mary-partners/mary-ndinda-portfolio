@@ -5,14 +5,18 @@ import { PageHeader, StatCard, Panel } from "@/components/ui/Page";
 import { CapabilityRadar, DimensionBars, DistributionBars, AdoptionFunnel } from "@/components/charts";
 import { fmtIndex, fmtDate, maturityBand } from "@/lib/utils";
 import { DIMENSION_META, READINESS_BANDS } from "@/lib/constants";
+import { moduleLabel, MODULE_KEYS } from "@/lib/tenancy/modules";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export default async function OverviewPage() {
+export default async function OverviewPage({ searchParams }: { searchParams: Promise<{ unavailable?: string }> }) {
   const user = await requireUser();
+  const sp = await searchParams;
+  // Only echo a known module key — never arbitrary query text in the notice.
+  const unavailable = typeof sp?.unavailable === "string" && (MODULE_KEYS as string[]).includes(sp.unavailable) ? sp.unavailable : null;
 
   // Platform administrator: show every diagnostic completed across all workspaces,
   // not just the active organisation (which is where the "zero" came from).
@@ -102,6 +106,11 @@ export default async function OverviewPage() {
 
   return (
     <>
+      {unavailable && (
+        <div className="mb-4 rounded-lg border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-navy-700">
+          <span className="font-medium">{moduleLabel(unavailable)}</span> isn’t part of your organisation’s current plan. Contact your administrator to enable it.
+        </div>
+      )}
       <PageHeader
         title="Portfolio Overview"
         subtitle="Management capability, implementation and business performance across the active organisation. Every figure is computed from stored records."
