@@ -503,3 +503,128 @@ model AuditLog {
 
   @@index([entity, entityId])
 }
+
+// ---------------------------------------------------------------------------
+// Grant-fund portfolio management (CICF-style): Calls, Applications, Grants,
+// milestone-linked disbursement tranches, results (MEL) and portfolio risk.
+// orgId is the fund workspace; kept as a scalar so the fund modules stay
+// self-contained and additive.
+// ---------------------------------------------------------------------------
+
+model Call {
+  id           String        @id @default(cuid())
+  orgId        String
+  name         String
+  code         String
+  sector       String
+  status       String        @default("Open") // Open / Closed / Evaluating / Awarded
+  opensAt      DateTime?
+  closesAt     DateTime?
+  budgetEur    Int           @default(0)
+  targetGrants Int           @default(0)
+  geography    String?
+  description  String?
+  createdAt    DateTime      @default(now())
+  applications Application[]
+
+  @@index([orgId])
+}
+
+model Applicant {
+  id           String        @id @default(cuid())
+  orgId        String
+  name         String
+  country      String
+  sector       String
+  stage        String        @default("Missing middle")
+  womanLed     Boolean       @default(false)
+  youthLed     Boolean       @default(false)
+  summary      String?
+  createdAt    DateTime      @default(now())
+  applications Application[]
+  grant        Grant?
+
+  @@index([orgId])
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  orgId           String
+  callId          String
+  applicantId     String
+  eligibility     String   @default("Pending") // Eligible / Ineligible / Pending
+  score           Int?
+  stage           String   @default("Received") // Received / Screening / Assessment / Shortlisted / Due diligence / Recommended / Approved / Declined
+  ddStatus        String   @default("Not started") // Not started / In progress / Cleared / Flag raised
+  sanctionsStatus String   @default("Pending") // Clear / Hit / Pending
+  requestedEur    Int?
+  recommendation  String?
+  createdAt       DateTime @default(now())
+  call            Call      @relation(fields: [callId], references: [id])
+  applicant       Applicant @relation(fields: [applicantId], references: [id])
+
+  @@index([orgId])
+  @@index([callId])
+}
+
+model Grant {
+  id           String    @id @default(cuid())
+  orgId        String
+  applicantId  String    @unique
+  reference    String
+  type         String    @default("Grant") // Grant / Reimbursable grant
+  amountEur    Int       @default(0)
+  status       String    @default("Contracting") // Contracting / Active / Completed / Suspended
+  contractedAt DateTime?
+  createdAt    DateTime  @default(now())
+  applicant    Applicant @relation(fields: [applicantId], references: [id])
+  tranches     Tranche[]
+
+  @@index([orgId])
+}
+
+model Tranche {
+  id          String    @id @default(cuid())
+  grantId     String
+  number      Int
+  amountEur   Int       @default(0)
+  milestone   String
+  targetDate  DateTime?
+  status      String    @default("Pending") // Pending / Milestone met / Requested / Approved / Disbursed
+  verifiedAt  DateTime?
+  disbursedAt DateTime?
+  grant       Grant     @relation(fields: [grantId], references: [id])
+
+  @@index([grantId])
+}
+
+model ResultIndicator {
+  id             String   @id @default(cuid())
+  orgId          String
+  name           String
+  level          String   @default("Outcome") // Outcome / Output
+  sdg            String?
+  unit           String
+  baseline       Float?
+  target         Float?
+  actual         Float?
+  disaggregation String?
+  createdAt      DateTime @default(now())
+
+  @@index([orgId])
+}
+
+model FundRisk {
+  id          String   @id @default(cuid())
+  orgId       String
+  applicantId String?
+  title       String
+  category    String // Financial / Delivery / Integrity / E&S
+  severity    String // Low / Medium / High
+  status      String   @default("Open") // Open / Mitigating / Closed
+  owner       String?
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([orgId])
+}
