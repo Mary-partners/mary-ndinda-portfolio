@@ -22,7 +22,7 @@ export default async function DiagnosticsPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-navy/10">
-                <th className="th">Enterprise</th>
+                <th className="th">Company</th>
                 <th className="th">Latest assessment</th>
                 <th className="th">Finalised</th>
                 <th className="th">Overall</th>

@@ -18,8 +18,8 @@ const LOOP = [
 
 const ROLES = [
   { icon: Crown, name: "Platform Administrator", who: "You", does: "Oversees every organisation, owns the framework, sees everything." },
-  { icon: Briefcase, name: "Programme Manager", who: "Fund · DFI · accelerator", does: "Enrols enterprises, assigns advisors, finalises assessments, signs off evidence, watches portfolio progress." },
-  { icon: UserCog, name: "Enterprise Advisor", who: "Coach · consultant", does: "Runs diagnostics, builds plans, logs advisory sessions, tracks delivery." },
+  { icon: Briefcase, name: "Programme Manager", who: "Fund · DFI · accelerator", does: "Enrols companies, assigns advisors, finalises assessments, signs off evidence, watches portfolio progress." },
+  { icon: UserCog, name: "Company Advisor", who: "Coach · consultant", does: "Runs diagnostics, builds plans, logs advisory sessions, tracks delivery." },
   { icon: BadgeCheck, name: "Independent Reviewer", who: "Neutral verifier", does: "Confirms or rejects evidence that a practice was really adopted." },
   { icon: Store, name: "Founder / Company Manager", who: "The SME", does: "Answers the diagnostic, implements changes, submits evidence." },
 ];

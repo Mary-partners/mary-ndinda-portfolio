@@ -23,13 +23,13 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <PageHeader title="Institutional customers" subtitle="Create and manage institutional workspaces. Each customer is an isolated tenant with its own programmes, portfolio and team." />
+      <PageHeader title="Organisation customers" subtitle="Create and manage organisation workspaces. Each customer is an isolated tenant with its own programmes, portfolio and team." />
 
-      {created && <div className="mb-4 flex items-center gap-2 rounded-xl border border-ok/30 bg-ok/5 px-3 py-2.5 text-sm text-ok"><CheckCircle2 className="h-4 w-4" /> Institution created. Share the invitation link below with the administrator.</div>}
+      {created && <div className="mb-4 flex items-center gap-2 rounded-xl border border-ok/30 bg-ok/5 px-3 py-2.5 text-sm text-ok"><CheckCircle2 className="h-4 w-4" /> Organisation created. Share the invitation link below with the administrator.</div>}
       {error && <div className="mb-4 rounded-xl border border-bad/20 bg-bad/5 px-3 py-2.5 text-sm text-bad">Please provide an organisation name, type and a valid administrator email.</div>}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Institutions" value={orgs.length} />
+        <StatCard label="Organisations" value={orgs.length} />
         <StatCard label="Active" value={live} tone="ok" />
         <StatCard label="Suspended / archived" value={orgs.length - live} />
       </div>
@@ -37,7 +37,7 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
       <div className="mt-5"><CreateInstitutionForm /></div>
 
       <div className="mt-5 space-y-4">
-        {active.length === 0 && <Panel title="No institutions yet"><p className="text-sm text-ink-muted">Create your first institutional customer above.</p></Panel>}
+        {active.length === 0 && <Panel title="No organisations yet"><p className="text-sm text-ink-muted">Create your first organisation customer above.</p></Panel>}
         {active.map((o) => {
           const enabled = new Set(o.entitlements.filter((e) => e.enabled).map((e) => e.module));
           const invite = o.invitations[0];
@@ -54,7 +54,7 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
                 </div>
                 <div className="flex items-center gap-4 text-xs text-ink-muted">
                   <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {o._count.memberships} team</span>
-                  <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {o._count.companies} enterprises</span>
+                  <span className="inline-flex items-center gap-1"><Building2 className="h-3.5 w-3.5" /> {o._count.companies} companies</span>
                 </div>
               </div>
 

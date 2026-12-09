@@ -16,12 +16,12 @@ export default async function ReportsPage() {
 
   return (
     <>
-      <PageHeader title="Reports & Exports" subtitle="Download branded PDF reports: diagnostic reports per enterprise, and a portfolio summary." />
+      <PageHeader title="Reports & Exports" subtitle="Download branded PDF reports: diagnostic reports per company, and a portfolio summary." />
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Enterprise diagnostic reports (PDF)">
-          <p className="mb-3 text-sm text-ink-muted">An investment-committee-ready PDF per enterprise: profile, overall maturity, capability breakdown, priority recommendations, constraints, performance and limitations.</p>
+        <Panel title="Company diagnostic reports (PDF)">
+          <p className="mb-3 text-sm text-ink-muted">An investment-committee-ready PDF per company: profile, overall maturity, capability breakdown, priority recommendations, constraints, performance and limitations.</p>
           {companies.length === 0 ? (
-            <EmptyState title="No enterprises yet" description="Add an enterprise to generate its diagnostic report." />
+            <EmptyState title="No companies yet" description="Add a company to generate its diagnostic report." />
           ) : (
             <ul className="space-y-1.5">
               {companies.map((c) => (

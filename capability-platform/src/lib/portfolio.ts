@@ -91,7 +91,7 @@ export async function getPortfolioStats(orgId: string) {
   const withEvidence = await prisma.company.count({ where: { orgId, evidence: { some: {} } } });
   const withVerifiedEvidence = await prisma.company.count({ where: { orgId, evidence: { some: { status: "Verified" } } } });
   const funnel = [
-    { label: "Enrolled enterprises", value: totalEnterprises },
+    { label: "Enrolled companies", value: totalEnterprises },
     { label: "Assessed", value: assessed },
     { label: "Improvement plans agreed", value: withPlans },
     { label: "Practices introduced (evidence submitted)", value: withEvidence },

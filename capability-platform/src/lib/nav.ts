@@ -11,11 +11,11 @@ export interface NavItem { href: string; label: string; icon: LucideIcon; platfo
 // Platform admins bypass module gating entirely.
 export const NAV: NavItem[] = [
   { href: "/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/institutions", label: "Institutions", icon: Landmark, platformAdminOnly: true },
+  { href: "/admin/institutions", label: "Organisations", icon: Landmark, platformAdminOnly: true },
   { href: "/onboarding", label: "Finish setup", icon: Rocket, onboardingOnly: true },
   { href: "/how-it-works", label: "How it works", icon: Compass },
   { href: "/organisations", label: "Organisations & Programmes", icon: Building2, module: "programmes" },
-  { href: "/portfolio", label: "Enterprise Portfolio", icon: Briefcase, module: "portfolio" },
+  { href: "/portfolio", label: "Company Portfolio", icon: Briefcase, module: "portfolio" },
   { href: "/diagnostics", label: "Management Diagnostics", icon: ClipboardCheck },
   { href: "/scores", label: "Capability Scores", icon: Gauge },
   { href: "/plans", label: "Improvement Plans", icon: ListChecks, module: "valuecreation" },

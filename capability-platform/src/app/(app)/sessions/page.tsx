@@ -53,7 +53,7 @@ export default async function SessionsPage() {
             {advisors.map((a) => (
               <li key={a.id} className="flex items-center justify-between rounded-lg bg-surface-muted p-3 text-sm">
                 <span className="font-medium text-navy-700">{a.name}</span>
-                <span className="text-ink-muted">{a.advisedCompanies.length} enterprises</span>
+                <span className="text-ink-muted">{a.advisedCompanies.length} companies</span>
               </li>
             ))}
           </ul>

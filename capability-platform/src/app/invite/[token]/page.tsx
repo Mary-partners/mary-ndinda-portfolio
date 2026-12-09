@@ -13,7 +13,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-700 text-gold shadow-sm"><Gauge className="h-5 w-5" /></span>
-          <div className="leading-tight"><div className="text-sm font-semibold text-navy-700">Management Capital Lab</div><div className="text-[11px] text-ink-muted">Institutional invitation</div></div>
+          <div className="leading-tight"><div className="text-sm font-semibold text-navy-700">Management Capital Lab</div><div className="text-[11px] text-ink-muted">Organisation invitation</div></div>
         </div>
         <div className="overflow-hidden rounded-xl border border-navy/10 bg-white shadow-card">
           <div className="h-1.5 bg-gradient-to-r from-gold-300 via-gold to-gold-600" />

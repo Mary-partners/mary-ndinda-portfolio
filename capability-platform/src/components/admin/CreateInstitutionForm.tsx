@@ -16,7 +16,7 @@ export function CreateInstitutionForm() {
       <button onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between px-5 py-4 text-left">
         <span className="flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-navy-700 text-gold"><Building2 className="h-4 w-4" /></span>
-          <span className="text-sm font-semibold text-navy-700">Create an institutional customer</span>
+          <span className="text-sm font-semibold text-navy-700">Create an organisation customer</span>
         </span>
         <ChevronDown className={`h-4 w-4 text-ink-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
@@ -45,7 +45,7 @@ export function CreateInstitutionForm() {
             </div>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-navy-700" htmlFor="adminEmail">Institutional administrator email</label>
+            <label className="mb-1.5 block text-xs font-medium text-navy-700" htmlFor="adminEmail">Organisation administrator email</label>
             <input id="adminEmail" name="adminEmail" type="email" required className="input" placeholder="admin@organisation.org" />
             <p className="mt-1 text-xs text-ink-muted">A secure invitation to administer this workspace will be created for this address.</p>
           </div>

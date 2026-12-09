@@ -20,13 +20,13 @@ export default async function PlansPage() {
 
   return (
     <>
-      <PageHeader title="Improvement Plans" subtitle="Targeted management interventions, with no more than three priorities per enterprise by default." />
+      <PageHeader title="Improvement Plans" subtitle="Targeted management interventions, with no more than three priorities per company by default." />
       <Panel>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
               <tr className="border-b border-navy/10">
-                <th className="th">Enterprise</th>
+                <th className="th">Company</th>
                 <th className="th">Intervention</th>
                 <th className="th">Dimension</th>
                 <th className="th">Priority</th>
