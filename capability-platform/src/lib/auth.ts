@@ -4,6 +4,7 @@ import { prisma } from "./prisma";
 
 const UID_COOKIE = "cap_uid";
 const ORG_COOKIE = "cap_org";
+const VIEW_COOKIE = "cap_view";
 
 function sessionSecret(): string {
   const s = process.env.SESSION_SECRET;
@@ -43,6 +44,21 @@ export async function setActiveOrg(orgId: string) {
   store.set(ORG_COOKIE, sign(orgId), COOKIE_OPTS);
 }
 
+// Platform admin "view as institution" (read-only). Entering requires real
+// platform-admin status; while active the session is degraded to a read-only
+// member of the viewed org (see getCurrentUser).
+export async function enterViewAs(orgId: string) {
+  const store = await cookies();
+  const uid = verify(store.get(UID_COOKIE)?.value);
+  const u = uid ? await prisma.user.findUnique({ where: { id: uid }, select: { isPlatformAdmin: true } }) : null;
+  if (!u?.isPlatformAdmin) throw new Error("FORBIDDEN");
+  store.set(VIEW_COOKIE, sign(orgId), COOKIE_OPTS);
+}
+export async function exitViewAs() {
+  const store = await cookies();
+  store.delete(VIEW_COOKIE);
+}
+
 export interface SessionUser {
   id: string;
   name: string;
@@ -53,6 +69,8 @@ export interface SessionUser {
   memberships: { orgId: string; role: string; orgName: string }[];
   activeOrgId: string;
   activeRole: string;
+  readOnly?: boolean;
+  viewingAs?: { orgId: string; orgName: string } | null;
 }
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
@@ -65,19 +83,30 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   });
   if (!user) return null;
   const memberships = user.memberships.map((m) => ({ orgId: m.orgId, role: m.role, orgName: m.org.name }));
+  const base = { id: user.id, name: user.name, email: user.email, role: user.role, title: user.title };
+
+  // "View as institution" (platform admin only): degrade to a read-only member
+  // of the viewed org, so the admin sees that workspace exactly as its team
+  // does, but every write is blocked (can / canInOrg / requireOrgAction).
+  const viewOrgId = user.isPlatformAdmin ? verify(store.get(VIEW_COOKIE)?.value) : null;
+  if (viewOrgId) {
+    const org = await prisma.organisation.findUnique({ where: { id: viewOrgId }, select: { name: true } });
+    if (org) {
+      return {
+        ...base,
+        isPlatformAdmin: false,
+        memberships: [{ orgId: viewOrgId, role: "ADMIN", orgName: org.name }],
+        activeOrgId: viewOrgId,
+        activeRole: "ADMIN",
+        readOnly: true,
+        viewingAs: { orgId: viewOrgId, orgName: org.name },
+      };
+    }
+  }
+
   const activeOrgId = verify(store.get(ORG_COOKIE)?.value) ?? memberships[0]?.orgId ?? "";
   const activeRole = memberships.find((m) => m.orgId === activeOrgId)?.role ?? user.role;
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    title: user.title,
-    isPlatformAdmin: user.isPlatformAdmin,
-    memberships,
-    activeOrgId,
-    activeRole,
-  };
+  return { ...base, isPlatformAdmin: user.isPlatformAdmin, memberships, activeOrgId, activeRole };
 }
 
 export async function requireUser(): Promise<SessionUser> {
@@ -97,6 +126,7 @@ export async function assertCompanyAccess(companyId: string, user: SessionUser):
 
 export function can(user: SessionUser, action: string): boolean {
   const role = user.activeRole;
+  if (user.readOnly) return false; // view-as: block every write
   if (user.isPlatformAdmin) return true;
   const matrix: Record<string, string[]> = {
     "assessment.edit": ["ADVISOR", "PROGRAM_MANAGER", "FOUNDER"],

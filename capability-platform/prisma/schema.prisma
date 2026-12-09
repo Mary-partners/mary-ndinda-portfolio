@@ -503,3 +503,41 @@ model AuditLog {
 
   @@index([entity, entityId])
 }
+
+// ---------------------------------------------------------------------------
+// Data room: per-company documents, requirement checklists and completeness.
+// Files are stored privately via a storage provider; storageKey holds the ref.
+// ---------------------------------------------------------------------------
+
+model DataRoomRequirement {
+  id          String   @id @default(cuid())
+  orgId       String
+  name        String
+  category    String   @default("General") // Financial / Legal / Governance / Commercial / Impact
+  description String?
+  required    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([orgId])
+}
+
+model DataRoomDocument {
+  id            String   @id @default(cuid())
+  orgId         String
+  companyId     String
+  requirementId String?
+  name          String
+  category      String   @default("General")
+  status        String   @default("Submitted") // Submitted / Under review / Accepted / Needs update
+  fileName      String
+  fileSize      Int      @default(0)
+  contentType   String?
+  storageKey    String?
+  note          String?
+  uploadedById  String?
+  createdAt     DateTime @default(now())
+
+  @@index([orgId])
+  @@index([companyId])
+}
