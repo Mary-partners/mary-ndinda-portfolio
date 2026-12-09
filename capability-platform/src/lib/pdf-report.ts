@@ -508,9 +508,9 @@ export async function buildPortfolioReportPdf(stats: Stats, orgName: string): Pr
 
   d.section("Headline metrics");
   const cards: [string, string, string, RGB][] = [
-    ["Enterprises", String(stats.totalEnterprises), `${stats.assessed} assessed`, NAVY],
+    ["Companies", String(stats.totalEnterprises), `${stats.assessed} assessed`, NAVY],
     ["Avg. Index", stats.avgMaturity != null ? fmtIndex(stats.avgMaturity) + "/100" : "n/a", maturityBand(stats.avgMaturity).label, GOLD_DEEP],
-    ["Verified adoption", Math.round(stats.pctVerifiedAdoption) + "%", "of enterprises", NAVY],
+    ["Verified adoption", Math.round(stats.pctVerifiedAdoption) + "%", "of companies", NAVY],
     ["Evidence coverage", Math.round(stats.evidenceCoverage) + "%", "verified / submitted", NAVY],
   ];
   d.ensure(50);

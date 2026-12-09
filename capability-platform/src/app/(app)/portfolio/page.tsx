@@ -22,14 +22,14 @@ export default async function PortfolioPage() {
   return (
     <>
       <PageHeader
-        title="Enterprise Portfolio"
-        subtitle={`${rows.length} ${rows.length === 1 ? "enterprise" : "enterprises"} in the active organisation. Click any enterprise for its full capability profile.`}
+        title="Company Portfolio"
+        subtitle={`${rows.length} ${rows.length === 1 ? "company" : "companies"} in the active organisation. Click any company for its full capability profile.`}
         actions={canManage ? <CompanyForm programmes={programmes} /> : undefined}
       />
       {rows.length === 0 ? (
         <EmptyState
-          title="No enterprises yet"
-          description={canManage ? "Add your first SME to begin diagnostics, improvement planning and implementation tracking." : "No enterprises have been added to this organisation yet."}
+          title="No companies yet"
+          description={canManage ? "Add your first SME to begin diagnostics, improvement planning and implementation tracking." : "No companies have been added to this organisation yet."}
         />
       ) : (
       <Panel>
@@ -37,7 +37,7 @@ export default async function PortfolioPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-navy/10">
-                <th className="th">Enterprise</th>
+                <th className="th">Company</th>
                 <th className="th">Country</th>
                 <th className="th">Sector</th>
                 <th className="th">Stage</th>

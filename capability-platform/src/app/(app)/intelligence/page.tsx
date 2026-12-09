@@ -45,7 +45,7 @@ export default async function IntelligencePage() {
 
   return (
     <>
-      <PageHeader title="Portfolio Intelligence" subtitle="Executive analytics across the active organisation. Click a KPI on the Overview to trace its underlying enterprises." />
+      <PageHeader title="Portfolio Intelligence" subtitle="Executive analytics across the active organisation. Click a KPI on the Overview to trace its underlying companies." />
       <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Avg. Management Capital Index" value={s.avgMaturity !== null ? `${fmtIndex(s.avgMaturity)}/100` : "n/a"} sub={maturityBand(s.avgMaturity).label} tone="gold" />
         <StatCard label="Verified adoption" value={`${s.pctVerifiedAdoption.toFixed(0)}%`} tone="ok" />

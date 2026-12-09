@@ -29,7 +29,7 @@ export default async function PerformancePage() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-navy/10">
-                    <th className="th">Enterprise</th>
+                    <th className="th">Company</th>
                     <th className="th">KPI</th>
                     <th className="th">Baseline</th>
                     <th className="th">Current</th>

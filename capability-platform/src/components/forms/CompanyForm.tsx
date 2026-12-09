@@ -24,11 +24,11 @@ export function CompanyForm({ programmes }: { programmes: { id: string; name: st
     }
   }
 
-  if (!open) return <button onClick={() => setOpen(true)} className="btn-primary"><Plus className="h-4 w-4" /> New enterprise</button>;
+  if (!open) return <button onClick={() => setOpen(true)} className="btn-primary"><Plus className="h-4 w-4" /> New company</button>;
 
   return (
     <form onSubmit={submit} className="card w-full space-y-3 p-5 text-left">
-      <h3 className="text-sm font-semibold text-navy-700">New enterprise (SME)</h3>
+      <h3 className="text-sm font-semibold text-navy-700">New company (SME)</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <input name="legalName" className="input" placeholder="Legal name" required />
         <input name="tradingName" className="input" placeholder="Trading name (optional)" />
@@ -64,7 +64,7 @@ export function CompanyForm({ programmes }: { programmes: { id: string; name: st
       </div>
       <textarea name="founderVision" className="input" placeholder="Founder's three-year vision (optional)" />
       <div className="flex gap-2">
-        <button disabled={pending} className="btn-primary">{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save enterprise"}</button>
+        <button disabled={pending} className="btn-primary">{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save company"}</button>
         <button type="button" onClick={() => setOpen(false)} className="btn-ghost">Cancel</button>
       </div>
     </form>

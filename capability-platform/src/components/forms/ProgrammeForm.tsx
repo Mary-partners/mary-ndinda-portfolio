@@ -42,7 +42,7 @@ export function ProgrammeForm() {
         <input name="geography" className="input" placeholder="Geography" />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <input name="targetEnterprises" type="number" min="0" className="input" placeholder="Target enterprises" />
+        <input name="targetEnterprises" type="number" min="0" className="input" placeholder="Target companies" />
         <input name="budget" type="number" min="0" className="input" placeholder="Budget" />
         <input name="reportingCadence" className="input" placeholder="Cadence (e.g. Quarterly)" />
       </div>

@@ -40,7 +40,7 @@ export default async function OrganisationsPage() {
             <h2 className="font-semibold text-navy-700">Create your first organisation</h2>
             <p className="mx-auto mt-1 max-w-md text-sm text-ink-muted">
               An organisation is a programme sponsor you support, such as a fund, DFI, accelerator or ESO. Each is a separate,
-              tenant-isolated workspace with its own programmes, enterprises and team. You can add as many as you need.
+              tenant-isolated workspace with its own programmes, companies and team. You can add as many as you need.
             </p>
           </div>
           {canOrg ? <OrgForm /> : <EmptyState title="No organisations yet" description="Ask a platform administrator to create one." />}
@@ -69,14 +69,14 @@ export default async function OrganisationsPage() {
         actions={<div className="flex flex-wrap items-center gap-2">{canOrg && <OrgForm />}{canProg && <ProgrammeForm />}</div>}
       />
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <StatCard label="Enterprises" value={org._count.companies} />
+        <StatCard label="Companies" value={org._count.companies} />
         <StatCard label="Programmes" value={org.programmes.length} />
         <StatCard label="Team members" value={members.length} />
       </div>
 
       <Panel title="Programmes">
         {org.programmes.length === 0 ? (
-          <EmptyState title="No programmes yet" description={canProg ? "Create your first programme to start enrolling enterprises." : "No programmes have been created in this organisation."} />
+          <EmptyState title="No programmes yet" description={canProg ? "Create your first programme to start enrolling companies." : "No programmes have been created in this organisation."} />
         ) : (
           <div className="space-y-3">
             {org.programmes.map((p) => (

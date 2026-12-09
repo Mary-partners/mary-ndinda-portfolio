@@ -26,7 +26,7 @@ export default async function ScoresPage() {
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-navy/10">
-                <th className="th sticky left-0 bg-white">Enterprise</th>
+                <th className="th sticky left-0 bg-white">Company</th>
                 {DIMENSION_META.map((d) => <th key={d.key} className="th whitespace-nowrap">{d.name.split(" ")[0]}</th>)}
                 <th className="th">Overall</th>
               </tr>

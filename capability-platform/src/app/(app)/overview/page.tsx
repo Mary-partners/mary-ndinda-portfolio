@@ -118,7 +118,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Enterprises enrolled" value={s.totalEnterprises} href="/portfolio" />
+        <StatCard label="Companies enrolled" value={s.totalEnterprises} href="/portfolio" />
         <StatCard label="Assessments completed" value={s.assessed} sub={`${s.totalEnterprises - s.assessed} outstanding`} href="/diagnostics" />
         <StatCard
           label="Avg. Management Capital Index"
@@ -126,7 +126,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
           sub={maturityBand(s.avgMaturity).label}
           tone="gold"
         />
-        <StatCard label="Verified practice adoption" value={`${s.pctVerifiedAdoption.toFixed(0)}%`} sub={`${s.companiesWithVerified} of ${s.totalEnterprises} enterprises`} tone="ok" href="/evidence" />
+        <StatCard label="Verified practice adoption" value={`${s.pctVerifiedAdoption.toFixed(0)}%`} sub={`${s.companiesWithVerified} of ${s.totalEnterprises} companies`} tone="ok" href="/evidence" />
         <StatCard label="Open interventions" value={s.openInterventions} href="/implementation" />
         <StatCard label="Overdue milestones" value={s.overdueMilestones} tone={s.overdueMilestones > 0 ? "warn" : "ok"} href="/implementation" />
         <StatCard label="Evidence verification coverage" value={`${s.evidenceCoverage.toFixed(0)}%`} sub={`${s.verifiedEvidence} of ${s.evidence} items verified`} href="/evidence" />
@@ -149,18 +149,18 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         <Panel title="Adoption funnel" actions={<span className="text-xs text-ink-muted">company-level</span>}>
           <AdoptionFunnel steps={s.funnel} />
           <p className="mt-3 text-xs text-ink-muted">
-            Counts are enterprises reaching each stage (not practices). Evidence submitted ≠ verified; verified ≠ sustained.
+            Counts are companies reaching each stage (not practices). Evidence submitted ≠ verified; verified ≠ sustained.
           </p>
         </Panel>
       </div>
 
       <div className="mt-5">
-        <Panel title="Enterprises requiring attention" actions={<Link href="/portfolio" className="text-xs font-medium text-navy-600 hover:underline">View all</Link>}>
+        <Panel title="Companies requiring attention" actions={<Link href="/portfolio" className="text-xs font-medium text-navy-600 hover:underline">View all</Link>}>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr className="border-b border-navy/10">
-                  <th className="th">Enterprise</th>
+                  <th className="th">Company</th>
                   <th className="th">Sector</th>
                   <th className="th">Index</th>
                   <th className="th">Scenario</th>

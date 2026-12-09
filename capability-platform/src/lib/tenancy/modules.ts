@@ -10,7 +10,7 @@ export const MODULES = [
   { key: "financial", label: "Financial monitoring" },
   { key: "investment", label: "Investment monitoring" },
   { key: "impact", label: "Impact measurement" },
-  { key: "reports", label: "Institutional reporting" },
+  { key: "reports", label: "Organisation reporting" },
 ] as const;
 
 export type ModuleKey = (typeof MODULES)[number]["key"];
