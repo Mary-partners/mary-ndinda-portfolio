@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { listInstitutions } from "@/lib/institutions";
 import { setSubscriptionStatusAction, toggleModuleAction } from "@/app/actions/institutions";
+import { viewAsAction } from "@/app/actions/admin-view";
 import { MODULES } from "@/lib/tenancy/modules";
 import { PageHeader, StatCard, Panel } from "@/components/ui/Page";
 import { CreateInstitutionForm } from "@/components/admin/CreateInstitutionForm";
 import { fmtDate } from "@/lib/utils";
-import { CheckCircle2, Users, Building2, Link2, Pause, Play, Archive } from "lucide-react";
+import { CheckCircle2, Users, Building2, Link2, Pause, Play, Archive, Eye } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 const SITE = "https://www.managementcapitallab.com/platform";
@@ -83,6 +84,7 @@ export default async function InstitutionsPage({ searchParams }: { searchParams:
                   </div>
                 ) : <span className="text-xs text-ink-muted">Administrator has accepted their invitation.</span>}
                 <div className="flex items-center gap-2">
+                  <form action={viewAsAction}><input type="hidden" name="orgId" value={o.id} /><button className="inline-flex items-center gap-1 rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1.5 text-xs font-medium text-gold-700 hover:bg-gold/20"><Eye className="h-3.5 w-3.5" /> View as</button></form>
                   {status !== "active" && (
                     <form action={setSubscriptionStatusAction}><input type="hidden" name="orgId" value={o.id} /><input type="hidden" name="status" value="active" /><button className="inline-flex items-center gap-1 rounded-lg border border-navy/20 px-2.5 py-1.5 text-xs font-medium text-navy-700 hover:bg-surface-muted"><Play className="h-3.5 w-3.5" /> Activate</button></form>
                   )}

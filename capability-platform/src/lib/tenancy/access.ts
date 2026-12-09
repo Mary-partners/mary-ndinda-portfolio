@@ -9,6 +9,7 @@ export interface AccessUser {
   id?: string;
   isPlatformAdmin: boolean;
   memberships: { orgId: string; role: string }[];
+  readOnly?: boolean;
 }
 
 export interface OrgAccess {
@@ -28,6 +29,7 @@ export function decideOrgAccess(user: AccessUser, orgId: string): OrgAccess {
 
 // Can this user perform `action` on `resource` within this org?
 export function canInOrg(user: AccessUser, orgId: string, resource: Resource, action: Action): boolean {
+  if (user.readOnly && action !== "read") return false; // view-as: reads only
   const a = decideOrgAccess(user, orgId);
   if (!a.allowed) return false;
   if (a.viaPlatformAdmin) return true; // super-admin; caller logs the access
@@ -69,6 +71,7 @@ export async function requireOrgAccess(orgId: string): Promise<OrgContext> {
 // Server guard with a capability check on top of membership.
 export async function requireOrgAction(orgId: string, resource: Resource, action: Action): Promise<OrgContext> {
   const ctx = await requireOrgAccess(orgId);
+  if (ctx.user.readOnly && action !== "read") throw new AccessError("FORBIDDEN", "This workspace is open in read-only view.");
   const allowed = ctx.viaPlatformAdmin || (ctx.role ? roleCan(ctx.role, resource, action) : false);
   if (!allowed) throw new AccessError("FORBIDDEN", `You do not have permission to ${action} ${resource}.`);
   return ctx;

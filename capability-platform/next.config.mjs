@@ -8,6 +8,8 @@ const nextConfig = {
     serverActions: {
       // Required because the app is reached through the main site's domain.
       allowedOrigins: ["managementcapitallab.com", "www.managementcapitallab.com", "capability-platform-eta.vercel.app"],
+      // Data-room document uploads go through a server action.
+      bodySizeLimit: "25mb",
     },
   },
 };
