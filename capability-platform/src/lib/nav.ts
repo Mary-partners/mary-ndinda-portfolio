@@ -1,7 +1,7 @@
 import {
   LayoutDashboard, Building2, Briefcase, ClipboardCheck, Gauge, ListChecks,
   KanbanSquare, CalendarClock, ShieldCheck, LineChart, PieChart, FileText,
-  BookOpen, Settings, Compass, Landmark, Users, Rocket, type LucideIcon,
+  BookOpen, Settings, Compass, Landmark, Users, Rocket, LifeBuoy, type LucideIcon,
 } from "lucide-react";
 
 export interface NavItem { href: string; label: string; icon: LucideIcon; platformAdminOnly?: boolean; teamOnly?: boolean; onboardingOnly?: boolean; module?: string }
@@ -25,7 +25,8 @@ export const NAV: NavItem[] = [
   { href: "/performance", label: "Business Performance", icon: LineChart, module: "financial" },
   { href: "/intelligence", label: "Portfolio Intelligence", icon: PieChart, module: "reports" },
   { href: "/reports", label: "Reports & Exports", icon: FileText, module: "reports" },
-  { href: "/research", label: "Research & Methodology", icon: BookOpen },
+  { href: "/research", label: "Research & Methodology", icon: BookOpen, platformAdminOnly: true },
   { href: "/team", label: "Team", icon: Users, teamOnly: true },
+  { href: "/support", label: "Help & support", icon: LifeBuoy },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

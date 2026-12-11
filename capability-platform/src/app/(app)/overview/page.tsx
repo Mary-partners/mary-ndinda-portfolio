@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireUser, can } from "@/lib/auth";
 import { getPortfolioStats } from "@/lib/portfolio";
 import { getPlatformOverview } from "@/lib/platform";
 import { PageHeader, StatCard, Panel } from "@/components/ui/Page";
@@ -116,6 +116,25 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
         subtitle="Management capability, implementation and business performance across the active organisation. Every figure is computed from stored records."
         actions={<Link href="/reports" className="btn-outline">Reports</Link>}
       />
+
+      {(can(user, "company.manage") || can(user, "programme.manage")) && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: "/portfolio", label: "Add a company", sub: "Onboard a business you back" },
+            { href: "/organisations", label: "Create a programme", sub: "Group companies into a cohort" },
+            { href: "/team", label: "Invite your team", sub: "Add programme managers & advisors" },
+            { href: "/support", label: "Get support", sub: "Ask the Management Capital Lab team" },
+          ].map((a) => (
+            <Link key={a.href} href={a.href} className="group flex items-center justify-between gap-2 rounded-xl border border-navy/10 bg-white px-4 py-3 transition-colors hover:border-gold/40 hover:bg-gold/[0.03]">
+              <span>
+                <span className="block text-sm font-semibold text-navy-700">{a.label}</span>
+                <span className="block text-xs text-ink-muted">{a.sub}</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-navy-300 transition-colors group-hover:text-gold-600" />
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Companies enrolled" value={s.totalEnterprises} href="/portfolio" />

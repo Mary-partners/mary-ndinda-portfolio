@@ -541,3 +541,23 @@ model DataRoomDocument {
   @@index([orgId])
   @@index([companyId])
 }
+
+// ---------------------------------------------------------------------------
+// Support requests: a client organisation can write to the platform team from
+// inside their workspace. Platform admins see every request across organisations.
+// ---------------------------------------------------------------------------
+
+model SupportRequest {
+  id        String   @id @default(cuid())
+  orgId     String
+  userId    String?
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("Open") // Open / Answered / Closed
+  createdAt DateTime @default(now())
+
+  @@index([orgId])
+  @@index([status])
+}
