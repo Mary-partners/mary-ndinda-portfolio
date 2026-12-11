@@ -1,12 +1,24 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
 import { PageHeader, Panel } from "@/components/ui/Page";
-import { DIMENSION_META } from "@/lib/constants";
+import { DIMENSION_META, BASE_PATH } from "@/lib/constants";
 import {
   Gauge, ClipboardCheck, ListChecks, KanbanSquare, ShieldCheck, PieChart, LineChart,
   Crown, Briefcase, UserCog, BadgeCheck, Store, ArrowRight,
-  Compass, Banknote, Cog, Users, TrendingUp, Scale, ExternalLink,
+  Compass, Banknote, Cog, Users, TrendingUp, Scale, ExternalLink, Rocket, Building2, Mail,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "How it works" };
+
+// Accelerators / funds / DFIs set their workspace up in this order.
+const GETTING_STARTED = [
+  { icon: Building2, title: "Create a programme", desc: "Group the companies you back into a cohort or fund.", href: "/organisations" },
+  { icon: Briefcase, title: "Add your companies", desc: "Add the businesses in your portfolio, each in its own profile.", href: "/portfolio" },
+  { icon: ClipboardCheck, title: "Invite them to the diagnostic", desc: "Send each company a link to self-assess their management practices.", href: "/portfolio" },
+  { icon: PieChart, title: "Review scores & reports", desc: "See capability across the portfolio, spot the real constraints, export reports.", href: "/intelligence" },
+  { icon: Users, title: "Bring in your team", desc: "Invite programme managers, advisors and reviewers, each with the right access.", href: "/team" },
+];
 
 const LOOP = [
   { icon: ClipboardCheck, title: "Diagnose", desc: "Score management capability across the 6 Index pillars, with the founder." },
@@ -60,10 +72,22 @@ const OUTCOMES = [
   { who: "You", get: "Structured, verifiable research data, and a product for funders who currently fly blind on management capability." },
 ];
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage() {
+  const user = await requireUser();
+  const isClient = !user.isPlatformAdmin;
+  // Clients don't need the platform-owner lens (the "Platform Administrator" role
+  // or the research-product outcome); show only what applies to running their portfolio.
+  const roles = isClient ? ROLES.filter((r) => r.who !== "You") : ROLES;
+  const outcomes = isClient ? OUTCOMES.filter((o) => o.who !== "You") : OUTCOMES;
+
   return (
     <>
-      <PageHeader title="How the platform works" subtitle="The model behind Management Capital Lab, for everyone who uses it." />
+      <PageHeader
+        title="How the platform works"
+        subtitle={isClient
+          ? "How your workspace works: run programmes, onboard the companies you back, and build and prove their management capability."
+          : "The model behind Management Capital Lab, for everyone who uses it."}
+      />
 
       {/* Pitch */}
       <div className="mb-6 overflow-hidden rounded-2xl border border-navy/10 bg-navy-700 p-6 text-white sm:p-8">
@@ -77,6 +101,29 @@ export default function HowItWorksPage() {
           Based on the published Management Capital Index <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
+
+      {/* Getting started — client organisations only */}
+      {isClient && (
+        <Panel title="Getting started in your workspace" className="mb-6">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
+            {GETTING_STARTED.map((s, i) => (
+              <div key={s.title} className="contents">
+                <Link href={`${BASE_PATH}${s.href}`} className="group flex-1 rounded-xl border border-navy/10 bg-white p-4 transition-colors hover:border-gold/40 hover:bg-gold/[0.03]">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-gold/15 text-gold-700"><s.icon className="h-5 w-5" /></span>
+                  <div className="mt-3 flex items-center gap-1 text-sm font-semibold text-navy-700">
+                    <span className="text-gold-600">{i + 1}.</span> {s.title}
+                  </div>
+                  <div className="mt-1 text-xs leading-relaxed text-ink-muted">{s.desc}</div>
+                </Link>
+                {i < GETTING_STARTED.length - 1 && (
+                  <div className="hidden shrink-0 items-center justify-center lg:flex"><ArrowRight className="h-4 w-4 text-navy-300" /></div>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-ink-muted">You are the administrator of this workspace. Your data is private to your organisation. Stuck on any step? <Link href={`${BASE_PATH}/support`} className="inline-flex items-center gap-1 font-medium text-gold-700 hover:underline"><Mail className="h-3.5 w-3.5" /> Ask support</Link>.</p>
+        </Panel>
+      )}
 
       {/* The loop */}
       <Panel title="The core loop" className="mb-6">
@@ -98,9 +145,9 @@ export default function HowItWorksPage() {
       </Panel>
 
       {/* Roles */}
-      <Panel title="The five people" className="mb-6">
+      <Panel title={isClient ? "The people who make it work" : "The five people"} className="mb-6">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {ROLES.map((r) => (
+          {roles.map((r) => (
             <div key={r.name} className="rounded-xl border border-navy/10 bg-white p-4">
               <div className="flex items-center gap-2.5">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-gold/15 text-gold-700"><r.icon className="h-[18px] w-[18px]" /></span>
@@ -167,7 +214,7 @@ export default function HowItWorksPage() {
       {/* Outcomes */}
       <Panel title="What each person achieves">
         <div className="divide-y divide-navy/5">
-          {OUTCOMES.map((o) => (
+          {outcomes.map((o) => (
             <div key={o.who} className="flex flex-col gap-1 py-3 sm:flex-row sm:gap-4">
               <div className="w-full shrink-0 text-sm font-semibold text-navy-700 sm:w-56">{o.who}</div>
               <div className="text-sm text-ink-muted">{o.get}</div>

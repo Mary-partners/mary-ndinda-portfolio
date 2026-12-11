@@ -30,7 +30,9 @@ export async function Topbar({ user }: { user: SessionUser }) {
           )}
           <div className="text-right leading-tight">
             <div className="text-sm font-medium text-navy-700">{user.name}</div>
-            <div className="text-[11px] text-ink-muted">{ROLE_LABELS[user.activeRole] ?? user.activeRole}</div>
+            <div className="text-[11px] text-ink-muted">
+              {user.isPlatformAdmin ? "Platform Administrator" : (ROLE_LABELS[user.activeRole] ?? user.activeRole)}
+            </div>
           </div>
           <form action={signOut}>
             <button className="btn-ghost px-2" title="Sign out" aria-label="Sign out">
