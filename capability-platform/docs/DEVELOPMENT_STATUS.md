@@ -28,7 +28,7 @@ Last updated: Phase 0 complete.
 
 ## Known limitations / tech debt (pre-existing)
 - Module entitlements now gate nav, pages (index + detail subroutes) and the mutating server actions behind gated modules. Remaining action surfaces migrate under the same `requireModuleAction` guard as new module pages land.
-- Tenant isolation is app-layer only (no RLS) — hardening planned Phase 1.
+- Tenant isolation is enforced in the app layer. The database itself denies all access to the Supabase `anon` and `authenticated` roles (RLS on, no policies, grants revoked); see `prisma/security/`.
 - Hand-rolled auth: no password reset, no MFA — incremental in Phase 1+.
 - No real document/blob storage yet — Supabase Storage planned Phase 3/4.
 - No AI layer yet — Phase 6.

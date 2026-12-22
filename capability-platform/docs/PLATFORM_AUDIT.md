@@ -74,7 +74,7 @@ than rebuilt._
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| Tenant isolation is app-layer only (no RLS) | High | Centralise every query behind tenant-scoped data-access helpers; add a `requireOrgAccess(orgId, action)` guard used by all institutional routes; add cross-tenant access tests (brief §42). Evaluate Postgres RLS as defense-in-depth. |
+| Tenant isolation is app-layer only | High | Centralise every query behind tenant-scoped data-access helpers; add a `requireOrgAccess(orgId, action)` guard used by all institutional routes; add cross-tenant access tests (brief §42). Direct Supabase API access is closed (RLS on, grants revoked; see `prisma/security/`). Per-tenant RLS policies remain an option as defense-in-depth. |
 | Hand-rolled auth (truncated HMAC, no MFA/reset) | Medium | Add password reset + MFA + stronger signing incrementally; keep the current scheme working meanwhile. |
 | Schema growth / migration safety | Medium | Additive, reversible Prisma migrations only; Supabase PITR as backup; never drop/rename existing columns in place. |
 | Document storage absent | Medium | Adopt Supabase Storage with signed URLs before any deliverable/financial upload feature ships. |

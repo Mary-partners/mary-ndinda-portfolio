@@ -137,6 +137,19 @@ snapshots, milestone verification, and that rejected evidence is not counted.
 No model changes are required (no SQLite-only types are used; status/role fields
 are strings with documented allowed values in `src/lib/constants.ts`).
 
+## Database access rules
+
+The app reaches Postgres only through Prisma, as the `postgres` role. The
+Supabase Data API roles (`anon`, `authenticated`) have no access to any table.
+
+- `prisma/security/enable_rls.sql` applies those rules and is safe to re-run.
+  Run it on any new Supabase project after `npm run db:push`.
+- `prisma/security/check_rls.sql` reads settings only. Every `problem_` count
+  should be 0.
+- New tables get row level security automatically from the `ensure_rls` trigger.
+- Do not use `FORCE ROW LEVEL SECURITY`, and do not query tables with a Supabase
+  client library without first adding grants and policies for them.
+
 ## Environment variables
 
 See `.env.example`: `DATABASE_URL`, `SESSION_SECRET`, `NEXT_PUBLIC_APP_ENV`.
